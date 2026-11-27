@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -6,280 +6,331 @@
 <title>Cobalt Ridge — Seven Gates Over the Mirror Lake</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a1626;
-    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: #eaf2fb; }
-  #app { position: relative; width: 100%; height: 100%; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a1420; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eef3f8; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .hidden { display: none !important; }
-
+  #fatal { display: none; position: absolute; left: 12px; top: 12px; z-index: 99; background: #7a1020; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 14px; max-width: 640px; }
+  .panel { background: rgba(8, 16, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
   /* ---------- HUD ---------- */
-  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
-  /* cockpit view hides the chase HUD — the cockpit has its own lit gauges */
-  #hud.cockpit-mode #mission, #hud.cockpit-mode #compass, #hud.cockpit-mode #fuelbox,
-  #hud.cockpit-mode #instr, #hud.cockpit-mode #throttle, #hud.cockpit-mode #radio,
-  #hud.cockpit-mode #touch, #hud.cockpit-mode #topbtns { display: none; }
-  .panel { background: rgba(6, 20, 36, 0.72); border: 1px solid rgba(140, 200, 255, 0.45);
-    border-radius: 8px; padding: 8px 12px; backdrop-filter: blur(2px); }
-  #mission { position: absolute; top: 10px; left: 10px; min-width: 250px; }
-  #mission h2 { font-size: 15px; letter-spacing: 1px; color: #ffd75e; }
-  #mission .obj { font-size: 13px; margin-top: 2px; color: #cfe6ff; }
-  #mission .vals { display: flex; gap: 14px; margin-top: 4px; font-size: 12px; color: #9fd0ff; }
-  #mission .vals b { color: #fff; font-size: 14px; }
-  #compass { position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    width: 340px; text-align: center; padding: 6px 8px 8px; }
-  #compass .strip { position: relative; height: 22px; overflow: hidden; font-size: 11px; color: #9fd0ff; }
-  #compass .strip span { position: absolute; top: 0; transform: translateX(-50%); }
-  #compass .strip .card { color: #ffd75e; font-weight: 700; font-size: 13px; }
-  #compass .hdg { font-size: 15px; font-weight: 700; color: #fff; }
-  #compass .needle { color: #ffd75e; font-size: 12px; line-height: 1; }
-  #fuelbox { position: absolute; top: 10px; right: 10px; width: 210px; text-align: right; }
-  #fuelbox .row { display: flex; align-items: center; gap: 6px; justify-content: flex-end; font-size: 12px; }
-  .bar { width: 130px; height: 10px; background: #123; border: 1px solid #4a7fb5; border-radius: 5px; overflow: hidden; }
-  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #2fae5f, #7be495); }
-  .bar.fuel > i { background: linear-gradient(90deg, #e8a13a, #ffd75e); }
-  #lives { font-size: 16px; letter-spacing: 2px; color: #ff6b6b; margin-top: 3px; }
-  #instr { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
-    display: flex; gap: 18px; padding: 8px 18px; font-size: 12px; color: #9fd0ff; }
-  #instr b { display: block; color: #fff; font-size: 17px; text-align: center; }
-  #instr span { display: block; text-align: center; }
-  #throttle { position: absolute; right: 14px; bottom: 14px; width: 110px; height: 110px; }
-  #throttle svg { transform: rotate(-90deg); }
-  #throttle .tval { position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; font-size: 11px; color: #9fd0ff; }
-  #throttle .tval b { font-size: 22px; color: #fff; }
-  #radio { position: absolute; left: 10px; bottom: 10px; max-width: 320px; font-size: 13px;
-    padding: 8px 12px; }
-  #radio b { color: #ffd75e; }
-  #msg { position: absolute; top: 22%; left: 50%; transform: translateX(-50%);
-    font-size: 30px; font-weight: 800; letter-spacing: 2px; color: #ffd75e;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.8); text-align: center; }
-  #msg small { display: block; font-size: 15px; color: #fff; letter-spacing: 1px; margin-top: 4px; }
-  #touch { position: absolute; bottom: 130px; left: 12px; display: flex; gap: 8px; pointer-events: auto; }
-  #touch button, .hbtn { pointer-events: auto; background: rgba(10,30,55,0.8); color: #cfe6ff;
-    border: 1px solid #4a7fb5; border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
-  #touch button:active { background: #2a5a8a; }
-  #topbtns { position: absolute; top: 86px; right: 10px; display: flex; flex-direction: column; gap: 6px; }
-
-  /* cockpit frame + gauges */
-  #cockpit { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
-  #cockpit .frame { position: absolute; inset: 0;
-    background: radial-gradient(ellipse at 50% 42%, transparent 46%, rgba(8,14,24,0.55) 62%, #0a1220 78%);
-    box-shadow: inset 0 0 90px rgba(0,0,0,0.9); }
-  #cockpit .strut { position: absolute; background: #101c2c; }
-  #cockpit .strut.l { left: 0; top: 0; bottom: 0; width: 9%; clip-path: polygon(0 0, 100% 18%, 78% 100%, 0 100%); }
-  #cockpit .strut.r { right: 0; top: 0; bottom: 0; width: 9%; clip-path: polygon(0 18%, 100% 0, 100% 100%, 22% 100%); }
-  #cockpit .strut.t { left: 0; right: 0; top: 0; height: 11%; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); }
-  #gauges { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-    display: flex; gap: 10px; padding: 10px 14px 12px; background: rgba(5,12,22,0.88);
-    border: 1px solid #35597e; border-bottom: none; border-radius: 12px 12px 0 0; pointer-events: none; }
-  .gauge { width: 92px; text-align: center; }
-  .gauge .dial { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 4px; position: relative;
-    background: radial-gradient(circle at 50% 40%, #1c3049, #0a1524 70%);
-    border: 2px solid #4a7fb5; box-shadow: 0 0 14px rgba(90,180,255,0.35), inset 0 0 12px rgba(0,0,0,0.7); }
-  .gauge .dial i { position: absolute; left: 50%; top: 50%; width: 2px; height: 34px;
-    background: #ffd75e; transform-origin: 50% 0; border-radius: 2px; }
-  .gauge .dial b { position: absolute; left: 0; right: 0; top: 52px; font-size: 12px; color: #fff; }
-  .gauge label { font-size: 10px; letter-spacing: 1px; color: #9fd0ff; }
-
+  #hud { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 10; }
+  #hud button { pointer-events: auto; }
+  #hud-mission { position: absolute; left: 12px; top: 12px; padding: 10px 14px; width: 262px; }
+  #hud-mission h1 { font-size: 19px; letter-spacing: 1px; color: #ffd75e; }
+  #hud-mission .sub { font-size: 13px; margin-top: 3px; color: #cfe3ff; }
+  #hud-mission .row { font-size: 13px; margin-top: 3px; color: #fff; }
+  #hud-mission .row b { color: #ffe600; }
+  #hud-compass { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: 340px; padding: 7px 10px 8px; text-align: center; }
+  #hud-compass-ticks { position: relative; height: 16px; font-size: 12px; color: #bcd2ea; }
+  #hud-compass-ticks span { position: absolute; transform: translateX(-50%); }
+  #hud-compass .marker { color: #ffe600; font-size: 11px; line-height: 1; }
+  #hud-heading { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  #hud-fuel { position: absolute; right: 12px; top: 12px; width: 232px; padding: 9px 12px; font-size: 13px; }
+  #hud-fuel .bar-row { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+  #hud-fuel .bar-row label { width: 58px; color: #cfe3ff; }
+  #hud-fuel .bar { flex: 1; height: 10px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; overflow: hidden; }
+  #hud-fuel .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb020, #ffe600); }
+  #hud-thrust-bar { background: linear-gradient(90deg, #2fbf71, #7be3a8) !important; }
+  #hud-lives { margin-top: 6px; color: #ff5d6c; font-size: 15px; letter-spacing: 2px; }
+  #hud-buttons { position: absolute; right: 12px; top: 122px; display: flex; flex-direction: column; gap: 6px; width: 148px; }
+  #hud-buttons button, .ctl-btn { background: rgba(8, 16, 28, 0.82); color: #eef3f8; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; padding: 7px 10px; font-size: 13px; cursor: pointer; text-align: left; }
+  #hud-buttons button:hover, .ctl-btn:hover { background: rgba(47, 107, 255, 0.85); }
+  /* Speed / altitude tapes */
+  .tape { position: absolute; width: 66px; height: 300px; overflow: hidden; background: rgba(8, 16, 28, 0.55); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px; }
+  #tape-spd { left: 0; top: 168px; }
+  #tape-alt { right: 0; top: 272px; }
+  .tape-tick { position: absolute; left: 0; right: 0; transform: translateY(-50%); font-size: 11px; color: #bcd2ea; display: flex; align-items: center; gap: 3px; padding-left: 6px; }
+  .tape-tick i { flex: 1; height: 1px; background: rgba(255, 255, 255, 0.45); }
+  .tape-box { position: absolute; left: 4px; right: 4px; top: 50%; transform: translateY(-50%); background: #0b1524; border: 2px solid #ffe600; border-radius: 5px; color: #fff; font-weight: 700; font-size: 14px; text-align: center; padding: 4px 0; z-index: 2; }
+  /* Bottom-left THR/FUEL/DMG block */
+  #hud-bars { position: absolute; left: 12px; bottom: 118px; width: 218px; padding: 9px 12px; font-size: 12px; }
+  #hud-bars .bar-row { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+  #hud-bars .bar-row label { width: 34px; color: #cfe3ff; }
+  #hud-bars .bar { flex: 1; height: 9px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; overflow: hidden; }
+  #hud-bars .bar i { display: block; height: 100%; }
+  #bar-thr { background: #2fbf71; } #bar-fuel { background: #ffb020; } #bar-dmg { background: #ff4d5e; }
+  #hud-bars .vals { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; color: #eaf2ff; }
+  #hud-bars .vals b { color: #ffe600; }
+  #hud-airborne { color: #7be3a8; font-weight: 700; }
+  /* On-screen flight controls */
+  #hud-controls { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+  .ctl-btn { padding: 9px 12px; font-size: 13px; font-weight: 600; }
+  /* Bottom instrument strip */
+  #hud-instruments { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 0; padding: 8px 6px; }
+  .ins { text-align: center; padding: 0 12px; border-right: 1px solid rgba(255, 255, 255, 0.22); }
+  .ins:last-child { border-right: none; }
+  .ins label { display: block; font-size: 10px; letter-spacing: 1px; color: #9db8d6; }
+  .ins b { font-size: 16px; color: #fff; }
+  /* Circular throttle gauge */
+  #hud-gauge { position: absolute; right: 12px; bottom: 12px; width: 98px; height: 98px; }
+  #hud-gauge svg { display: block; }
+  #gauge-pct { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 19px; font-weight: 800; }
+  #gauge-pct small { font-size: 10px; color: #9db8d6; letter-spacing: 1px; }
+  /* Mini-map */
+  #minimap-wrap { position: absolute; right: 12px; bottom: 122px; width: 172px; padding: 5px; }
+  #minimap-wrap .cap { font-size: 10px; letter-spacing: 1px; color: #9db8d6; padding: 2px 4px 4px; }
+  #minimap { display: block; width: 170px; height: 122px; border-radius: 5px; }
+  /* Radio box */
+  #radio-box { position: absolute; left: 12px; bottom: 252px; width: 330px; padding: 9px 12px; font-size: 13px; line-height: 1.35; display: none; }
+  #radio-box.show { display: block; }
+  #radio-box b { color: #ffd75e; }
+  /* Projected labels */
+  .float-label { position: absolute; transform: translate(-50%, -50%); font-size: 13px; font-weight: 700; color: #ffe600; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.8); white-space: nowrap; display: none; }
+  #rival-label { color: #ff8a7a; font-size: 11px; letter-spacing: 1px; }
+  /* ---------- Cockpit overlay ---------- */
+  #cockpit-overlay { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 11; }
+  .frame-top { position: absolute; left: 0; right: 0; top: 0; height: 86px; background: linear-gradient(180deg, #101c2c 55%, #1c2f47 100%); border-bottom: 3px solid #05090f; }
+  .frame-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 10px; background-image: radial-gradient(circle 3px at 12px 5px, #5a6b80 3px, transparent 4px); background-size: 46px 10px; }
+  .frame-left, .frame-right { position: absolute; top: 86px; bottom: 170px; width: 56px; background: linear-gradient(90deg, #16283c, #0d1826); }
+  .frame-left { left: 0; clip-path: polygon(0 0, 100% 8%, 78% 100%, 0 100%); border-right: 3px solid #05090f; }
+  .frame-right { right: 0; clip-path: polygon(0 8%, 100% 0, 100% 100%, 22% 100%); border-left: 3px solid #05090f; }
+  #cockpit-horizon { position: absolute; left: 50%; top: 46%; width: 560px; height: 3px; margin-left: -280px; background: linear-gradient(90deg, transparent, #7be3a8 18%, #7be3a8 82%, transparent); box-shadow: 0 0 8px rgba(123, 227, 168, 0.7); }
+  .hud-cross { position: absolute; left: 50%; top: 46%; width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  .hud-cross::before, .hud-cross::after { content: ""; position: absolute; background: #7be3a8; box-shadow: 0 0 6px rgba(123, 227, 168, 0.9); }
+  .hud-cross::before { left: 50%; top: 0; width: 2px; height: 100%; margin-left: -1px; }
+  .hud-cross::after { top: 50%; left: 0; height: 2px; width: 100%; margin-top: -1px; }
+  .cockpit-panel { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 680px; height: 170px; background: linear-gradient(180deg, #131f30, #0a1220); border: 2px solid #2a3c55; border-top-left-radius: 14px; border-top-right-radius: 14px; display: flex; align-items: center; justify-content: space-around; padding: 12px 16px 10px; box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.5); }
+  .cgauge { width: 104px; text-align: center; }
+  .cgauge .dial { position: relative; width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #1d3049, #0a1424 70%); border: 3px solid #3d5a7d; box-shadow: inset 0 0 14px rgba(90, 160, 255, 0.35), 0 0 10px rgba(0, 0, 0, 0.5); }
+  .cgauge .dial::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(140, 200, 255, 0.25), transparent 60%); }
+  .cgauge .needle { position: absolute; left: 50%; top: 50%; width: 3px; height: 40px; margin-left: -1.5px; margin-top: -40px; transform-origin: 50% 100%; transform: rotate(-120deg); background: #ffe600; box-shadow: 0 0 6px rgba(255, 230, 0, 0.8); border-radius: 2px; }
+  .cgauge .needle::after { content: ""; position: absolute; left: -4px; bottom: -5px; width: 11px; height: 11px; border-radius: 50%; background: #dfe9f5; }
+  .cgauge .val { position: absolute; left: 0; right: 0; bottom: 12px; font-size: 13px; font-weight: 800; color: #bfe9ff; text-shadow: 0 0 6px rgba(90, 180, 255, 0.9); }
+  .cgauge label { display: block; margin-top: 5px; font-size: 10px; letter-spacing: 1px; color: #9db8d6; }
+  #cg-fuel { position: absolute; right: 18px; top: 10px; font-size: 12px; color: #ffd75e; font-weight: 700; }
   /* ---------- Screens ---------- */
-  .screen { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center;
-    justify-content: center; background: rgba(4, 12, 24, 0.55); }
-  .card { background: rgba(6, 18, 34, 0.92); border: 1px solid rgba(140,200,255,0.5);
-    border-radius: 14px; padding: 22px 28px; max-width: 860px; width: 92%; max-height: 94%;
-    overflow-y: auto; box-shadow: 0 10px 50px rgba(0,0,0,0.6); }
-  .card h1 { font-size: 34px; letter-spacing: 1px; color: #ffd75e; text-align: center; }
-  .card h1 small { display: block; font-size: 15px; color: #cfe6ff; letter-spacing: 3px; margin-top: 4px; }
-  .card h2 { font-size: 20px; color: #ffd75e; margin-bottom: 10px; }
-  .card h3 { font-size: 14px; color: #9fd0ff; letter-spacing: 2px; margin: 14px 0 6px; }
-  .card p { font-size: 14px; line-height: 1.5; color: #d7e9fb; }
-  .btn { display: inline-block; background: linear-gradient(180deg, #2f7fc4, #1c4f80); color: #fff;
-    border: 1px solid #7db8e8; border-radius: 9px; padding: 11px 22px; font-size: 16px;
-    cursor: pointer; margin: 6px 4px 0 0; }
-  .btn:hover { background: linear-gradient(180deg, #3f92d8, #25639c); }
-  .btn.gold { background: linear-gradient(180deg, #e8b23a, #a86f10); border-color: #ffd75e; }
-  .btn.ghost { background: rgba(20,40,66,0.7); }
-  .btn:disabled { opacity: 0.45; cursor: default; }
-  .legs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin: 10px 0; font-size: 13px; }
-  .legs div b { color: #ffd75e; margin-right: 6px; }
-  .crew { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .crew div { background: rgba(20,44,74,0.6); border: 1px solid #2c5378; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
-  .crew b { color: #ffd75e; }
-  .crew i { color: #9fd0ff; }
-  .slots { display: flex; gap: 10px; margin-top: 8px; }
-  .slot { flex: 1; background: rgba(20,44,74,0.6); border: 1px solid #2c5378; border-radius: 10px;
-    padding: 12px; cursor: pointer; font-size: 13px; text-align: center; }
-  .slot:hover { border-color: #ffd75e; }
-  .slot b { color: #ffd75e; display: block; margin-bottom: 4px; }
-  .weather { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .weather button { background: rgba(20,44,74,0.7); color: #cfe6ff; border: 1px solid #2c5378;
-    border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
-  .weather button.on { border-color: #ffd75e; color: #ffd75e; }
-  table.chart { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-  table.chart td, table.chart th { border-bottom: 1px solid #24455f; padding: 5px 8px; text-align: left; }
-  table.chart th { color: #9fd0ff; }
-  .grade { font-size: 64px; font-weight: 900; color: #ffd75e; text-align: center; line-height: 1; }
-  .shop { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .item { background: rgba(20,44,74,0.6); border: 1px solid #2c5378; border-radius: 8px; padding: 10px; font-size: 13px; }
-  .item b { color: #ffd75e; }
-  .item .lvl { color: #9fd0ff; font-size: 12px; }
-  .item button { margin-top: 6px; }
-  .small { font-size: 12px; color: #9fd0ff; }
-  #mapcanvas { width: 100%; height: 300px; background: #0a1a2e; border: 1px solid #2c5378; border-radius: 8px; }
-  .keys { font-size: 12.5px; color: #9fd0ff; line-height: 1.7; }
-  .keys b { color: #fff; background: #1c3a5c; border: 1px solid #4a7fb5; border-radius: 4px; padding: 1px 6px; }
+  .screen { position: absolute; inset: 0; display: none; z-index: 20; overflow-y: auto; background: linear-gradient(180deg, rgba(6, 12, 22, 0.45), rgba(6, 12, 22, 0.68)); padding: 20px 20px 30px; }
+  .screen-inner { max-width: 980px; margin: 0 auto; }
+  .screen h1 { font-size: 34px; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 14px rgba(47, 107, 255, 0.8); white-space: nowrap; }
+  .screen h1 .cobalt { color: #5ea0ff; }
+  .subtitle { font-size: 17px; color: #ffd75e; margin-top: 4px; }
+  .screen h2 { font-size: 20px; margin: 12px 0 7px; color: #cfe3ff; border-bottom: 1px solid rgba(255, 255, 255, 0.25); padding-bottom: 4px; }
+  .title-cols { display: flex; gap: 18px; margin-top: 10px; }
+  .title-cols > div { flex: 1; }
+  .title-leg { display: flex; gap: 10px; align-items: center; padding: 5px 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; margin-bottom: 5px; font-size: 14px; }
+  .leg-num { width: 24px; height: 24px; border-radius: 50%; background: #2f6bff; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex: none; }
+  .leg-par { margin-left: auto; color: #9db8d6; font-size: 12px; }
+  .crew-row { padding: 6px 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; margin-bottom: 5px; font-size: 13px; line-height: 1.4; }
+  .crew-row b { color: #fff; } .crew-row i { color: #9db8d6; margin-left: 6px; font-size: 12px; }
+  .crew-row span { display: block; color: #d7e5f7; margin-top: 2px; }
+  .slot-row { display: flex; gap: 10px; margin-top: 10px; }
+  .slot-btn { flex: 1; background: rgba(8, 16, 28, 0.8); color: #eef3f8; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 9px; padding: 11px; font-size: 14px; cursor: pointer; }
+  .slot-btn.active { border-color: #ffe600; background: rgba(47, 107, 255, 0.5); }
+  .big-btn { display: inline-block; background: linear-gradient(180deg, #2f6bff, #1c4fc0); color: #fff; border: none; border-radius: 10px; padding: 14px 34px; font-size: 18px; font-weight: 800; letter-spacing: 1px; cursor: pointer; margin-top: 18px; box-shadow: 0 4px 18px rgba(47, 107, 255, 0.55); }
+  .big-btn:hover { filter: brightness(1.15); }
+  .ghost-btn { background: rgba(255, 255, 255, 0.10); color: #eef3f8; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 9px; padding: 10px 18px; font-size: 14px; cursor: pointer; margin: 18px 8px 0 0; }
+  .ghost-btn:hover { background: rgba(255, 255, 255, 0.22); }
+  .controls-line { font-size: 13px; color: #cfe3ff; line-height: 1.7; margin-top: 10px; }
+  .controls-line b { color: #ffe600; }
+  #title-best { margin-top: 12px; font-size: 14px; color: #ffd75e; }
+  .results-head { font-size: 15px; letter-spacing: 2px; color: #7be3a8; margin-top: 8px; }
+  .grade-big { font-size: 92px; font-weight: 900; line-height: 1; color: #ffe600; text-shadow: 0 0 26px rgba(255, 230, 0, 0.55); margin-top: 6px; }
+  .stars-big { font-size: 40px; color: #ffe600; letter-spacing: 6px; margin-top: 2px; text-shadow: 0 0 14px rgba(255, 230, 0, 0.6); }
+  .results-line { font-size: 15px; margin-top: 10px; color: #eef3f8; }
+  .leg-chart { margin-top: 14px; max-width: 620px; }
+  .leg-row { display: flex; gap: 12px; padding: 6px 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 7px; margin-bottom: 5px; font-size: 14px; }
+  .leg-row span:first-child { flex: 1; }
+  .feats { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .feat { background: rgba(47, 191, 113, 0.22); border: 1px solid rgba(123, 227, 168, 0.5); color: #c9f5da; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+  .shop-item { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-height: 132px; }
+  .shop-item.owned { border-color: #2fbf71; }
+  .shop-item b { font-size: 15px; }
+  .shop-item span { font-size: 13px; color: #cfe3ff; flex: 1; }
+  .shop-item button { background: #2f6bff; color: #fff; border: none; border-radius: 7px; padding: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .shop-item button:disabled { background: rgba(255, 255, 255, 0.14); color: #9db8d6; cursor: default; }
+  #hangar-coins { font-size: 16px; color: #ffd75e; margin-top: 8px; }
+  #map-canvas { display: block; width: 560px; height: 380px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); margin-top: 10px; background: #0a1420; }
+  .briefing-note { font-size: 14px; line-height: 1.6; color: #d7e5f7; margin-top: 10px; max-width: 720px; }
 </style>
 </head>
 <body>
-<div id="app">
-  <canvas id="gl"></canvas>
+<canvas id="gl" width="1280" height="720"></canvas>
+<div id="fatal"></div>
 
-  <div id="hud" class="hidden">
-    <div id="mission" class="panel">
-      <h2>COBALT RIDGE 89</h2>
-      <div class="obj" id="objective">GATE 1/7 — Valley Entry</div>
-      <div class="vals"><span>DIST <b id="dist">0.0 NM</b></span><span>SCORE <b id="score">0</b></span><span>COINS <b id="coins">0</b></span></div>
-    </div>
-    <div id="compass" class="panel">
-      <div class="strip" id="strip"></div>
-      <div class="needle">▼</div>
-      <div class="hdg"><span id="hdg">000</span>° <span id="legname" style="font-size:12px;color:#9fd0ff">VALLEY ENTRY</span></div>
-    </div>
-    <div id="fuelbox" class="panel">
-      <div class="row">FUEL <div class="bar fuel"><i id="fuelbar" style="width:100%"></i></div><span id="fuelv">100%</span></div>
-      <div class="row" style="margin-top:4px">THRUST <div class="bar"><i id="thrbar" style="width:60%"></i></div></div>
-      <div id="lives">♥♥♥</div>
-    </div>
-    <div id="instr" class="panel">
-      <span>AIRSPEED<b id="ias">0 KTS</b></span>
-      <span>ALTITUDE<b id="alt">0 FT</b></span>
-      <span>THROTTLE<b id="thr">60%</b></span>
-      <span>G-FORCE<b id="gforce">1.0 G</b></span>
-      <span>VERT SPEED<b id="vs">0 FPM</b></span>
-      <span>TIME<b id="time">0:00</b></span>
-      <span>LEG PAR<b id="par">0:45</b></span>
-    </div>
-    <div id="throttle">
-      <svg width="110" height="110" viewBox="0 0 110 110">
-        <circle cx="55" cy="55" r="46" fill="rgba(6,20,36,0.7)" stroke="#35597e" stroke-width="6"/>
-        <circle id="thrarc" cx="55" cy="55" r="46" fill="none" stroke="#ffd75e" stroke-width="6"
-          stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="116"/>
-      </svg>
-      <div class="tval"><b id="thrbig">60%</b>THROTTLE</div>
-    </div>
-    <div id="radio" class="panel"><b id="radioName">MENARA</b> <span id="radioText">Cobalt 89, cleared for takeoff. Seven gates to the mirror lake — fly safe.</span></div>
-    <div id="msg" class="hidden"></div>
-    <div id="touch">
-      <button data-k="ArrowLeft">◀ BANK</button><button data-k="ArrowRight">BANK ▶</button>
-      <button data-k="ArrowUp">▲ CLIMB</button><button data-k="ArrowDown">▼ DESCEND</button>
-    </div>
-    <div id="topbtns">
-      <button class="hbtn" id="btnView">✈ Cockpit [C]</button>
-      <button class="hbtn" id="btnMute">🔊 Sound [M]</button>
-      <button class="hbtn" id="btnWeather">☀ Weather [V]</button>
-      <button class="hbtn" id="btnQuit">✕ Quit to Title</button>
-    </div>
+<!-- ============ FLIGHT HUD ============ -->
+<div id="hud">
+  <div id="hud-mission" class="panel">
+    <h1>COBALT RIDGE 89</h1>
+    <div class="sub" id="hud-leg">GATE 1/7 — Valley Entry</div>
+    <div class="row"><b id="hud-dist">DIST 0.00 NM</b> &nbsp; <span id="hud-score">SCORE 0</span> &nbsp; <span id="hud-coins">COINS 0</span></div>
   </div>
-
-  <div id="cockpit" class="hidden">
-    <div class="frame"></div>
-    <div class="strut l"></div><div class="strut r"></div><div class="strut t"></div>
-    <div id="gauges">
-      <div class="gauge"><div class="dial"><i id="nIAS"></i><b id="vIAS">0</b></div><label>AIRSPEED KTS</label></div>
-      <div class="gauge"><div class="dial"><i id="nALT"></i><b id="vALT">0</b></div><label>ALTITUDE FT</label></div>
-      <div class="gauge"><div class="dial"><i id="nTHR"></i><b id="vTHR">0%</b></div><label>THROTTLE</label></div>
-      <div class="gauge"><div class="dial"><i id="nHDG"></i><b id="vHDG">000</b></div><label>HEADING</label></div>
-      <div class="gauge"><div class="dial"><i id="nVS"></i><b id="vVS">0</b></div><label>VERT FPM</label></div>
-    </div>
+  <div id="hud-compass" class="panel">
+    <div id="hud-compass-ticks"></div>
+    <div class="marker">▼</div>
+    <div id="hud-heading">0° VALLEY ENTRY</div>
   </div>
+  <div id="hud-fuel" class="panel">
+    <div class="bar-row"><label>FUEL</label><div class="bar"><i id="hud-fuel-bar" style="width:100%"></i></div><span id="hud-fuel-val">100%</span></div>
+    <div class="bar-row"><label>THRUST</label><div class="bar"><i id="hud-thrust-bar" style="width:62%"></i></div><span id="hud-thr">62%</span></div>
+    <div id="hud-lives">♥♥♥</div>
+  </div>
+  <div id="hud-buttons">
+    <button id="btn-cockpit">✈ Cockpit [C]</button>
+    <button id="btn-sound">🔊 Sound [M]</button>
+    <button id="btn-weather">☀ Weather [V]</button>
+    <button id="btn-quit">✕ Quit to Title</button>
+  </div>
+  <div id="tape-spd" class="tape"></div>
+  <div id="tape-alt" class="tape"></div>
+  <div id="hud-bars" class="panel">
+    <div class="bar-row"><label>THR</label><div class="bar"><i id="bar-thr" style="width:62%"></i></div><span id="hud-thr-pct">62%</span></div>
+    <div class="bar-row"><label>FUEL</label><div class="bar"><i id="bar-fuel" style="width:100%"></i></div><span id="hud-fuel-pct">100%</span></div>
+    <div class="bar-row"><label>DMG</label><div class="bar"><i id="bar-dmg" style="width:0%"></i></div><span id="hud-dmg-pct">0%</span></div>
+    <div class="vals"><span id="hud-vs">VS +0 FPM</span><span id="hud-g">G 1.0</span><span id="hud-agl">AGL 0 FT</span><span id="hud-airborne">AIRBORNE</span></div>
+  </div>
+  <div id="hud-controls">
+    <button class="ctl-btn" id="ctl-bank-l">◀ BANK</button>
+    <button class="ctl-btn" id="ctl-bank-r">BANK ▶</button>
+    <button class="ctl-btn" id="ctl-climb">▲ CLIMB</button>
+    <button class="ctl-btn" id="ctl-descend">▼ DESCEND</button>
+    <button class="ctl-btn" id="ctl-throttle-up">THR ▲</button>
+    <button class="ctl-btn" id="ctl-throttle-down">THR ▼</button>
+  </div>
+  <div id="hud-instruments" class="panel">
+    <div class="ins"><label>AIRSPEED</label><b id="ins-spd">0 KTS</b></div>
+    <div class="ins"><label>ALTITUDE</label><b id="ins-alt">0 FT</b></div>
+    <div class="ins"><label>THROTTLE</label><b id="ins-thr">0%</b></div>
+    <div class="ins"><label>G-FORCE</label><b id="ins-g">1.0 G</b></div>
+    <div class="ins"><label>VERT SPEED</label><b id="ins-vs">0 FPM</b></div>
+    <div class="ins"><label>TIME</label><b id="ins-time">00:00</b></div>
+    <div class="ins"><label>LEG PAR</label><b id="ins-par">0:42</b></div>
+  </div>
+  <div id="hud-gauge">
+    <svg width="98" height="98" viewBox="0 0 98 98">
+      <circle cx="49" cy="49" r="34" fill="rgba(8,16,28,0.78)" stroke="rgba(255,255,255,0.25)" stroke-width="7"></circle>
+      <circle id="gauge-ring" cx="49" cy="49" r="34" fill="none" stroke="#ffe600" stroke-width="7" stroke-linecap="round" transform="rotate(-90 49 49)"></circle>
+    </svg>
+    <div id="gauge-pct">62%<small>THROTTLE</small></div>
+  </div>
+  <div id="minimap-wrap" class="panel">
+    <div class="cap">MINI-MAP · COBALT RIDGE</div>
+    <canvas id="minimap" width="170" height="122"></canvas>
+  </div>
+  <div id="radio-box" class="panel"><b>MENARA</b> <span id="radio-text"></span></div>
+  <div id="ring-label" class="float-label">RING 0.00 KM ◆</div>
+  <div id="rival-label" class="float-label">RAJAWALI</div>
+</div>
 
-  <div id="screen-title" class="screen">
-    <div class="card">
-      <h1>COBALT RIDGE<small>SEVEN GATES OVER THE MIRROR LAKE — 3D FLIGHT SIMULATOR</small></h1>
-      <p style="text-align:center;margin-top:6px">Fly the alpine valley, thread seven glowing gates, cross the mirror lake
-      and land at the summit airbase. No weapons, no enemies — just sky, stone and nerve.</p>
-      <h3>THE SEVEN LEGS</h3>
-      <div class="legs">
-        <div><b>1</b> Valley Entry</div><div><b>2</b> Lake Crossing</div>
-        <div><b>3</b> Ridge Pass</div><div><b>4</b> Snow Peak</div>
-        <div><b>5</b> Glacier Turn</div><div><b>6</b> Airbase Approach</div>
-        <div><b>7</b> Runway Landing</div><div><b>★</b> Grade S/A/B/C at touchdown</div>
+<!-- ============ COCKPIT OVERLAY ============ -->
+<div id="cockpit-overlay">
+  <div class="frame-top"></div>
+  <div class="frame-left"></div>
+  <div class="frame-right"></div>
+  <div id="cockpit-horizon"></div>
+  <div class="hud-cross"></div>
+  <div class="cockpit-panel">
+    <div id="cg-fuel">FUEL 100%</div>
+    <div class="cgauge"><div class="dial"><div class="needle" id="cg-spd-needle"></div><div class="val" id="cg-spd-val">0</div></div><label>AIRSPEED KTS</label></div>
+    <div class="cgauge"><div class="dial"><div class="needle" id="cg-alt-needle"></div><div class="val" id="cg-alt-val">0</div></div><label>ALTITUDE FT</label></div>
+    <div class="cgauge"><div class="dial"><div class="needle" id="cg-thr-needle"></div><div class="val" id="cg-thr-val">0%</div></div><label>THROTTLE</label></div>
+    <div class="cgauge"><div class="dial"><div class="needle" id="cg-hdg-needle"></div><div class="val" id="cg-hdg-val">0°</div></div><label>HEADING</label></div>
+    <div class="cgauge"><div class="dial"><div class="needle" id="cg-vs-needle"></div><div class="val" id="cg-vs-val">0</div></div><label>VERT FPM</label></div>
+  </div>
+</div>
+
+<!-- ============ TITLE ============ -->
+<div class="screen" id="screen-title">
+  <div class="screen-inner">
+    <h1><span class="cobalt">COBALT RIDGE</span> — Seven Gates Over the Mirror Lake</h1>
+    <div class="subtitle">A ring-run flight over an alpine valley · 7 legs · 1 mirror lake · 0 combat</div>
+    <div id="title-best">Best grade: - · Coins: 0</div>
+    <div class="title-cols">
+      <div>
+        <h2>The Seven Legs</h2>
+        <div id="title-legs"></div>
       </div>
-      <h3>CREW</h3>
-      <div class="crew">
-        <div><b>Andra “Langit” Pratama</b> — pilot, you<br><i>“Langit cerah, sayap ringan. Kita terbang.”</i></div>
-        <div><b>Sinta “Menara” Wijaya</b> — tower controller<br><i>“Cobalt 89, angin lembah tenang. Jalurmu bersih.”</i></div>
-        <div><b>Ratna “Puncak” Sari</b> — base commander<br><i>“Tujuh gerbang, satu landasan. Buktikan.”</i></div>
-        <div><b>Dewi “Jangkar” Lestari</b> — mechanic<br><i>“Mesin sudah kusiapkan semalaman. Jangan kecewakan dia.”</i></div>
-      </div>
-      <h3>SAVE SLOTS — pick one to fly</h3>
-      <div class="slots" id="slots"></div>
-      <h3>WEATHER</h3>
-      <div class="weather" id="weather"></div>
-      <p class="keys" style="margin-top:12px"><b>←</b><b>→</b> bank &nbsp; <b>↑</b><b>↓</b> climb / descend &nbsp;
-      <b>W</b><b>S</b> throttle &nbsp; <b>C</b> cockpit &nbsp; <b>M</b> mute &nbsp; <b>V</b> weather &nbsp;
-      <b>P</b> pause. Rival ghost <b>RAJAWALI</b> flies the course ahead — chase him, don't fight him.</p>
-      <div style="text-align:center;margin-top:10px">
-        <button class="btn ghost" id="btnHangarTitle">Hangar Shop</button>
-        <button class="btn ghost" id="btnMapTitle">Course Map</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="screen-briefing" class="screen hidden">
-    <div class="card">
-      <h2>BRIEFING — <span id="briefSlot">SLOT 1</span></h2>
-      <p id="briefText"></p>
-      <h3>LEG PARS</h3>
-      <div class="legs" id="briefLegs"></div>
-      <p class="small">Gate rings: fly through the glowing yellow ring. Missing one costs +15 s, not a life.
-      Hit a ridge and you lose a life — you have 3. Fuel is generous but watch it at full throttle.</p>
-      <button class="btn gold" id="btnTakeoff">▶ TAKE OFF</button>
-      <button class="btn ghost" id="btnBackTitle">Back</button>
-    </div>
-  </div>
-
-  <div id="screen-results" class="screen hidden">
-    <div class="card">
-      <h2 style="text-align:center">RUN COMPLETE — ALPINE SUMMIT AIRBASE</h2>
-      <div class="grade" id="grade">S</div>
-      <p style="text-align:center" id="gradeText"></p>
-      <table class="chart"><thead><tr><th>Leg</th><th>Time</th><th>Par</th><th>Result</th></tr></thead>
-      <tbody id="chartBody"></tbody></table>
-      <p style="text-align:center;margin-top:10px">Total <b id="totalTime">0:00</b> &nbsp;·&nbsp; Score <b id="finalScore">0</b> &nbsp;·&nbsp; Coins earned <b id="finalCoins">0</b></p>
-      <p style="text-align:center" id="feats"></p>
-      <div style="text-align:center">
-        <button class="btn gold" id="btnFlyAgain">↻ Fly Again</button>
-        <button class="btn" id="btnToHangar">Hangar Shop</button>
-        <button class="btn ghost" id="btnToTitle2">Title</button>
+      <div>
+        <h2>Crew</h2>
+        <div id="title-crew"></div>
       </div>
     </div>
-  </div>
-
-  <div id="screen-hangar" class="screen hidden">
-    <div class="card">
-      <h2>HANGAR SHOP — <span id="hangarCoins">0 coins</span></h2>
-      <p>Spend coins earned in flight. Upgrades stay on your save slot.</p>
-      <div class="shop" id="shop"></div>
-      <div style="text-align:center;margin-top:12px">
-        <button class="btn" id="btnHangarFly">▶ Fly</button>
-        <button class="btn ghost" id="btnHangarBack">Back to Title</button>
-      </div>
+    <h2>Save Slots</h2>
+    <div class="slot-row">
+      <button class="slot-btn active" data-slot="1">SLOT 1 — Cobalt 89</button>
+      <button class="slot-btn" data-slot="2">SLOT 2 — Ridge Runner</button>
+      <button class="slot-btn" data-slot="3">SLOT 3 — Mirror Lake</button>
     </div>
-  </div>
-
-  <div id="screen-map" class="screen hidden">
-    <div class="card">
-      <h2>COURSE MAP — VALLEY TO SUMMIT AIRBASE</h2>
-      <canvas id="mapcanvas" width="780" height="300"></canvas>
-      <p class="small" style="margin-top:8px">Yellow = next gate · green = later gates · blue = mirror lake ·
-      grey strip = runway. The ghost RAJAWALI (cyan) flies the same course ahead of you.</p>
-      <div style="text-align:center">
-        <button class="btn" id="btnMapFly">▶ Fly</button>
-        <button class="btn ghost" id="btnMapBack">Back to Title</button>
-      </div>
+    <button class="big-btn" id="btn-start">▶ &nbsp;START FLIGHT</button>
+    <div class="controls-line">
+      <b>← →</b> bank &nbsp;·&nbsp; <b>↑ ↓</b> climb / descend &nbsp;·&nbsp; <b>Shift</b> throttle up &nbsp;·&nbsp; <b>Ctrl</b> throttle down<br>
+      <b>C</b> cockpit view &nbsp;·&nbsp; <b>M</b> mute &nbsp;·&nbsp; <b>V</b> weather &nbsp;·&nbsp; <b>P</b> pause &nbsp;·&nbsp; Mouse buttons work too.<br>
+      Fly through every yellow ring in order, then land on runway 09. Missing a ring costs time, not a life. Three lives — the ridge is patient, not kind.
     </div>
   </div>
 </div>
+
+<!-- ============ BRIEFING ============ -->
+<div class="screen" id="screen-briefing">
+  <div class="screen-inner">
+    <h1>MISSION <span class="cobalt">BRIEFING</span></h1>
+    <div class="subtitle">Cobalt 89 — Seven Gates Over the Mirror Lake</div>
+    <p class="briefing-note">Tower has cleared you for the full ridge run: seven gates from the valley mouth to runway 09, over the mirror lake and past Snow Peak. The ghost of RAJAWALI flies the course ahead of you — chase it, don't race it. Dewi has the engines warm and the cobalt livery polished. Fly it clean, land it soft.</p>
+    <h2>Legs &amp; Par Times</h2>
+    <div id="briefing-legs"></div>
+    <h2>Crew on the Radio</h2>
+    <div id="briefing-crew"></div>
+    <button class="big-btn" id="btn-fly">✈ &nbsp;TAKE OFF</button>
+    <button class="ghost-btn" id="btn-briefing-back">Back to Title</button>
+  </div>
+</div>
+
+<!-- ============ RESULTS ============ -->
+<div class="screen" id="screen-results">
+  <div class="screen-inner">
+    <h1>FLIGHT <span class="cobalt">RESULTS</span></h1>
+    <div id="results-body"></div>
+    <button class="big-btn" id="btn-results-again">↻ &nbsp;FLY AGAIN</button>
+    <button class="ghost-btn" id="btn-results-hangar">Hangar Shop</button>
+    <button class="ghost-btn" id="btn-results-map">Course Map</button>
+    <button class="ghost-btn" id="btn-results-title">Title</button>
+  </div>
+</div>
+
+<!-- ============ HANGAR ============ -->
+<div class="screen" id="screen-hangar">
+  <div class="screen-inner">
+    <h1>THE <span class="cobalt">HANGAR</span></h1>
+    <div class="subtitle">Dewi "Jangkar" Lestari — mechanic. Coins are earned by flying gates and collecting coins on the course.</div>
+    <div id="hangar-coins">Hangar coins: 0</div>
+    <div class="shop-grid" id="hangar-grid"></div>
+    <button class="ghost-btn" id="btn-hangar-back">Back to Title</button>
+  </div>
+</div>
+
+<!-- ============ MAP ============ -->
+<div class="screen" id="screen-map">
+  <div class="screen-inner">
+    <h1>COURSE <span class="cobalt">MAP</span></h1>
+    <div class="subtitle">Valley Entry → Lake Crossing → Ridge Pass → Snow Peak → Glacier Turn → Airbase Approach → Runway Landing</div>
+    <canvas id="map-canvas" width="560" height="380"></canvas>
+    <br>
+    <button class="ghost-btn" id="btn-map-back">Back to Title</button>
+  </div>
+</div>
+
+<script>
+  // Briefing lists are filled from the same data the game uses.
+  (function () {
+    var legs = ['1. Valley Entry — par 0:42', '2. Lake Crossing — par 0:38', '3. Ridge Pass — par 0:46', '4. Snow Peak — par 0:52', '5. Glacier Turn — par 0:48', '6. Airbase Approach — par 0:40', '7. Runway Landing — par 0:36'];
+    var crew = [
+      ['Andra "Langit" Pratama', 'Pilot — you', '"Seven gates, one lake, no shortcuts. Fly it clean."'],
+      ['Sinta "Menara" Wijaya', 'Tower controller', '"Cobalt 89, cleared for takeoff. Seven gates to the mirror lake — fly safe."'],
+      ['Ratna "Puncak" Sari', 'Base commander', '"The ridge does not forgive sloppy turns. Respect it, and it lets you through."'],
+      ['Dewi "Jangkar" Lestari', 'Mechanic', '"Engines are warm, livery is fresh. Bring her home in one piece."']
+    ];
+    function rows(items) {
+      return items.map(function (t) {
+        return '<div class="title-leg"><span class="leg-num">•</span><span>' + t + '</span></div>';
+      }).join('');
+    }
+    var bl = document.getElementById('briefing-legs');
+    if (bl) bl.innerHTML = rows(legs);
+    var bc = document.getElementById('briefing-crew');
+    if (bc) bc.innerHTML = crew.map(function (c) {
+      return '<div class="crew-row"><b>' + c[0] + '</b><i>' + c[1] + '</i><span>' + c[2] + '</span></div>';
+    }).join('');
+  })();
+</script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
